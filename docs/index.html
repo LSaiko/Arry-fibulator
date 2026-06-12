@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arry-Fibulator — patient-specific ECG arrhythmia detection</title>
+<meta name="description" content="Per-patient calibrate-then-detect ECG arrhythmia detection for pre-hospital monitoring. 100% per-patient episode detection on MIT-BIH DS1/DS2.">
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#121922; --line:#1f2a37; --ink:#e6edf3;
+    --muted:#9fb0c0; --accent:#38bdf8; --accent2:#34d399; --warn:#fbbf24; --bad:#f87171;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  header{padding:72px 0 40px;border-bottom:1px solid var(--line);
+    background:radial-gradient(1200px 400px at 50% -120px,rgba(56,189,248,.12),transparent)}
+  h1{font-size:46px;margin:0 0 6px;letter-spacing:-1px}
+  h1 .beat{color:var(--accent)}
+  .tag{color:var(--muted);font-size:19px;margin:0 0 22px}
+  .pulse{display:block;width:100%;height:60px;margin:18px 0 4px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .badge{font:12px/1 var(--mono);background:var(--panel);border:1px solid var(--line);
+    color:var(--muted);padding:7px 10px;border-radius:999px}
+  .cta{display:inline-block;margin-top:22px;margin-right:10px;background:var(--accent);
+    color:#04222e;font-weight:600;padding:11px 18px;border-radius:10px}
+  .cta.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  section{padding:44px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:24px;margin:0 0 14px}
+  p{color:var(--ink)}
+  .lead{color:var(--muted);font-size:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .card .n{font-size:30px;font-weight:700;color:var(--accent2)}
+  .card .l{color:var(--muted);font-size:14px;margin-top:4px}
+  table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--muted);font-weight:600}
+  td.win{color:var(--accent2);font-weight:600}
+  .flow{font:13px/1.7 var(--mono);background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;padding:18px;color:var(--muted);overflow-x:auto;white-space:pre}
+  .prog{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;font:14px/1 var(--mono)}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+  .chip.b{border-color:var(--bad);color:#fca5a5}
+  .chip.g{border-color:var(--accent2);color:#7ee2bf}
+  .arrow{color:var(--muted)}
+  figure{margin:18px 0 0}
+  img{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
+  figcaption{color:var(--muted);font-size:13px;margin-top:8px}
+  pre{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;
+    overflow-x:auto;font:13px/1.6 var(--mono);color:var(--ink)}
+  .disc{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.35);
+    border-radius:12px;padding:16px;color:#f4e3b8;font-size:14px}
+  footer{padding:34px 0 70px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Arry-<span class="beat">Fibulator</span></h1>
+    <p class="tag">Patient-specific ECG arrhythmia detection for pre-hospital monitoring.</p>
+    <svg class="pulse" viewBox="0 0 800 60" preserveAspectRatio="none" aria-hidden="true">
+      <polyline fill="none" stroke="#38bdf8" stroke-width="2"
+        points="0,30 120,30 140,30 150,12 160,48 170,30 300,30 320,30 330,22 345,30 470,30 480,30 495,4 510,56 525,30 660,30 680,30 690,18 700,42 710,30 800,30"/>
+    </svg>
+    <div class="badges">
+      <span class="badge">MIT-BIH DS1→DS2</span>
+      <span class="badge">inter-patient</span>
+      <span class="badge">100% episode detection</span>
+      <span class="badge">~27 false-alarms/hr</span>
+      <span class="badge">no GPU at inference</span>
+    </div>
+    <div>
+      <a class="cta" href="https://github.com/lsaiko/Arry-Fibulator">View on GitHub</a>
+      <a class="cta ghost" href="https://github.com/lsaiko/Arry-Fibulator/blob/journal-logs/JOURNAL.md">Read the journal</a>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Purpose</h2>
+    <p class="lead">Detect when a patient is leaving their own steady cardiac rhythm
+    and entering arrhythmia &mdash; fast enough to be useful <em>while an ambulance is
+    en route</em>, and on the noisy, legacy equipment ambulatory services actually run.</p>
+    <p>The core finding is a <strong>reframing</strong>. A global &ldquo;classify this beat&rdquo;
+    model can&rsquo;t generalize across patients &mdash; the rare conduction-block classes live in
+    a handful of people. But a <strong>per-patient anomaly detector</strong> &mdash; learn one
+    patient&rsquo;s steady baseline, alarm on departure &mdash; works, and mirrors how a real
+    wearable / Holter filter is actually deployed.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Results at a glance</h2>
+    <div class="grid">
+      <div class="card"><div class="n">0.357&rarr;0.879</div><div class="l">macro&nbsp;F1: global classifier &rarr; patient-specific</div></div>
+      <div class="card"><div class="n">100%</div><div class="l">per-patient episode detection (MIT-BIH DS1+DS2)</div></div>
+      <div class="card"><div class="n">~27/hr</div><div class="l">false alarms, down from 494/hr per-beat</div></div>
+      <div class="card"><div class="n">0&nbsp;GPU</div><div class="l">the detector trains nothing &mdash; pure calibration</div></div>
+    </div>
+
+    <table>
+      <tr><th>Approach</th><th>Metric</th><th>Note</th></tr>
+      <tr><td>Spectrogram + ResNet-18 (global)</td><td>macro F1 0.357</td><td>inter-patient ceiling</td></tr>
+      <tr><td>1-D CNN + RR (global)</td><td>macro F1 0.343</td><td>architecture doesn&rsquo;t move it</td></tr>
+      <tr><td>2-lead CNN (global)</td><td>macro F1 0.297</td><td>naive 2nd lead hurts</td></tr>
+      <tr><td class="win">Patient-specific anomaly detection</td><td class="win">macro F1 0.879</td><td>each patient is their own control</td></tr>
+      <tr><td class="win">+ debounce + parallel rhythm detector</td><td class="win">100% episode detection</td><td>deployable pre-filter</td></tr>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>How it works</h2>
+    <div class="flow">per-beat
+  &rarr; Detector A : morphology + RR anomaly vs the patient's OWN baseline
+  &rarr; Detector B : rhythm irregularity &mdash; fires on AFib (high RR sample-entropy)
+                  OR bigeminy (RR alternation), vs a MEDIAN baseline
+        &bull; baseline-quality GATE : contaminated baseline &rarr; population-median fallback + flag
+        &bull; k-of-m DEBOUNCE       : A confirms fast (2-of-4), B needs sustained irregularity (6-of-10)
+  &rarr; episode alarm &rarr; escalate to clinician</div>
+
+    <h2 style="margin-top:34px">Taming the false-alarm rate</h2>
+    <div class="prog">
+      <span class="chip b">494/hr<br>per-beat</span><span class="arrow">&rarr;</span>
+      <span class="chip">38/hr<br>event-level</span><span class="arrow">&rarr;</span>
+      <span class="chip">40/hr<br>+ rhythm detector</span><span class="arrow">&rarr;</span>
+      <span class="chip g">27/hr<br>+ entropy / alternation</span>
+    </div>
+    <p style="margin-top:12px;color:var(--muted)">&hellip;all while holding 100% per-patient
+    episode detection. Each step is a mechanism, not a knob &mdash; the reasoning is in the journal.</p>
+
+    <figure>
+      <img src="roc_pr_curves.png" alt="ROC and precision-recall curves">
+      <figcaption>Per-patient calibrated discrimination: ROC AUC 0.973, PR AUC 0.860.</figcaption>
+    </figure>
+    <figure>
+      <img src="debounce_tradeoff.png" alt="Episode detection vs alarm rate for k-of-m debouncing">
+      <figcaption>k-of-m debouncing trades alarm rate for confirmation latency at fixed detection.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Run it</h2>
+<pre>pip install -r requirements.txt
+
+# data (PhysioNet, ~90 MB)
+python -c "import wfdb; wfdb.dl_database('mitdb','mit-bih')"
+
+# the deployable detector &mdash; per-patient, no training, no GPU
+python detector.py --thr-a 4 --thr-b 2     # 100% episode detection, ~27 FA/h</pre>
+    <p style="color:var(--muted)">Full engineering log &mdash; every iteration, including
+    the negative results and the Blackwell-GPU war story &mdash; lives on the
+    <a href="https://github.com/lsaiko/Arry-Fibulator/blob/journal-logs/JOURNAL.md"><code>journal-logs</code> branch</a>.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Scope &amp; limitations</h2>
+    <div class="disc">
+      <strong>Research prototype &mdash; not a medical device.</strong> Intended as an
+      onset-alerting pre-filter that escalates to a clinician, biased toward sensitivity.
+      Needs a short confirmed-normal calibration window; patients with no clean baseline are
+      detected via a population fallback and <em>flagged</em> as lower-confidence. Beat-level
+      recall on bigeminy is modest (episode-detected, not every beat). Validated only on a
+      single historical database (1970s&ndash;80s recordings); no clinical certification.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Data: <a href="https://physionet.org/content/mitdb/">MIT-BIH Arrhythmia Database</a>
+    (Moody &amp; Mark, PhysioNet) &mdash; not redistributed.
+    &nbsp;&bull;&nbsp; Code: <a href="https://github.com/lsaiko/Arry-Fibulator">github.com/lsaiko/Arry-Fibulator</a>
+  </div>
+</footer>
+</body>
+</html>
