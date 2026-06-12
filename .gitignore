@@ -1,0 +1,21 @@
+# Data (re-downloadable from PhysioNet)
+mit-bih/
+mit-bih-arrhythmia-database-1.0.0/
+
+# Generated artifacts: 98k precomputed PNGs, model weights, run logs
+spectrograms/
+*.pt
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
