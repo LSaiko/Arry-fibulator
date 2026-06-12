@@ -1,0 +1,46 @@
+Train: 50307 beats | class counts: Counter({0: 38087, 3: 3947, 4: 3780, 1: 3683, 2: 810})
+Test:  48983 beats | class counts: Counter({0: 36428, 3: 4124, 4: 3476, 1: 3219, 2: 1736})
+epoch  1/20  train_loss=0.1758
+epoch  2/20  train_loss=0.0666
+epoch  3/20  train_loss=0.0256
+epoch  4/20  train_loss=0.0142
+epoch  5/20  train_loss=0.0121
+epoch  6/20  train_loss=0.0348
+epoch  7/20  train_loss=0.0092
+epoch  8/20  train_loss=0.0108
+epoch  9/20  train_loss=0.0059
+epoch 10/20  train_loss=0.0085
+epoch 11/20  train_loss=0.0046
+epoch 12/20  train_loss=0.0052
+epoch 13/20  train_loss=0.0199
+epoch 14/20  train_loss=0.0045
+epoch 15/20  train_loss=0.0059
+epoch 16/20  train_loss=0.0102
+epoch 17/20  train_loss=0.0021
+epoch 18/20  train_loss=0.0068
+epoch 19/20  train_loss=0.0022
+epoch 20/20  train_loss=0.0018
+
+Saved model -> beatcnn_ecg.pt
+
+=== Per-class metrics (FDA-relevant framing) ===
+              precision    recall  f1-score   support
+
+           N     0.8243    0.8648    0.8441     36428
+           V     0.3990    0.9854    0.5680      3219
+           A     0.1301    0.1803    0.1512      1736
+           L     0.0000    0.0000    0.0000      4124
+           R     0.7355    0.0840    0.1508      3476
+
+    accuracy                         0.7202     48983
+   macro avg     0.4178    0.4229    0.3428     48983
+weighted avg     0.6961    0.7202    0.6811     48983
+
+Confusion matrix (rows = true, cols = predicted):
+labels: ['N', 'V', 'A', 'L', 'R']
+[[31503  2753  2075    11    86]
+ [   30  3172    11     4     2]
+ [ 1153   257   313     0    13]
+ [ 2421  1695     4     0     4]
+ [ 3109    73     2     0   292]]
+EXIT 0

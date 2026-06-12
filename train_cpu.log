@@ -1,0 +1,41 @@
+Train: 50050 windows | class counts: Counter({2: 37885, 1: 3935, 3: 3761, 4: 3670, 0: 799})
+epoch  1/20  train_loss=0.0741
+epoch  2/20  train_loss=0.0089
+epoch  3/20  train_loss=0.0117
+epoch  4/20  train_loss=0.0059
+epoch  5/20  train_loss=0.0076
+epoch  6/20  train_loss=0.0059
+epoch  7/20  train_loss=0.0073
+epoch  8/20  train_loss=0.0100
+epoch  9/20  train_loss=0.0016
+epoch 10/20  train_loss=0.0026
+epoch 11/20  train_loss=0.0015
+epoch 12/20  train_loss=0.0051
+epoch 13/20  train_loss=0.0059
+epoch 14/20  train_loss=0.0021
+epoch 15/20  train_loss=0.0036
+epoch 16/20  train_loss=0.0022
+epoch 17/20  train_loss=0.0020
+epoch 18/20  train_loss=0.0066
+epoch 19/20  train_loss=0.0023
+epoch 20/20  train_loss=0.0006
+fatal   : Memory allocation failure
+Traceback (most recent call last):
+  File "C:\Users\Admin\Projects\Arry-fibulator\train.py", line 255, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Admin\Projects\Arry-fibulator\train.py", line 247, in main
+    y_true, y_pred = evaluate(model, val_loader)
+                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\site-packages\torch\utils\_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "C:\Users\Admin\Projects\Arry-fibulator\train.py", line 102, in evaluate
+    preds.append(logits.argmax(1).cpu().numpy())
+                 ~~~~~~~~~~~~~^^^
+torch.AcceleratorError: CUDA error: unknown error
+Search for `cudaErrorUnknown' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+
+EXIT 1
