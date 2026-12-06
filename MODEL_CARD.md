@@ -36,4 +36,4 @@ Single 1970s–80s database; modest bigeminy beat recall; pure atrial cases with
 See `overview_architecture.md` risk table (missed arrhythmia, alarm fatigue, contaminated baseline, dataset age).
 
 ## Verification (IEC 62304 language)
-JOURNAL.md experiments, ROC/PR and debounce figures, `train_full.log`. Automated tests: **TODO**.
+JOURNAL.md experiments, ROC/PR and debounce figures, `train_full.log`. Code-path tests and CI exist (`tests/`); they do not measure detection performance.

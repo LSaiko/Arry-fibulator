@@ -22,7 +22,7 @@ python train.py --png-root spectrograms --disable-cudnn --batch-size 32    # glo
 RTX 50-series on Windows: use `--disable-cudnn` and batch <= 32, or CPU. The detector needs no GPU.
 
 ## Regulatory language (IEC 62304 / ISO 14971)
-Safety-relevant domain; sensitivity-biased pre-filter that escalates to a clinician. Documents may use hazard and verification vocabulary, no compliance claim. No tests/CI exist (`TODO`).
+Safety-relevant domain; sensitivity-biased pre-filter that escalates to a clinician. Documents may use hazard and verification vocabulary, no compliance claim. Tests: `pytest -q` (synthetic signals, CPU, no PhysioNet data); CI: `.github/workflows/tests.yml`.
 
 ## Palette
 `#22d3ee`, `#f97316`, `#94a3b8`.

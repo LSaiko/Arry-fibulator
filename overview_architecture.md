@@ -39,4 +39,4 @@ MIT-BIH Arrhythmia DB (WFDB)
 | Dataset age/size | One historical database | Stated limitation | Open |
 
 ## Verification (IEC 62304 language)
-Evidence is journal-documented experiments; no automated tests or CI (`TODO`).
+Evidence is journal-documented experiments plus `tests/test_synthetic.py` (9 synthetic-signal tests: DS1/DS2 disjointness, debounce, runs, robust scaling, entropy, alternation, RR variability, spectrogram, sampler) and CI. Tests cover code paths, not detection accuracy.
