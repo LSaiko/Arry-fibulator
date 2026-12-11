@@ -1,5 +1,9 @@
 # Arry-Fibulator
 
+[![Tests](https://github.com/LSaiko/Arry-Fibulator/actions/workflows/tests.yml/badge.svg)](https://github.com/LSaiko/Arry-Fibulator/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)
+
 **Patient-specific ECG arrhythmia detection for pre-hospital (ambulatory) monitoring.**
 
 Live demo / test site: **[lsaiko.github.io/Arry-Fibulator](https://lsaiko.github.io/Arry-Fibulator)**
@@ -32,6 +36,14 @@ The progression from a leaky 1.0000 (within-patient) down to an honest 0.357
 (inter-patient global) and back up to **100% per-patient episode detection** is the
 story of the project — documented step by step, including the negative results, in
 **[JOURNAL.md](JOURNAL.md)**.
+
+### Figures
+
+![Debouncing: episode detection vs alarm rate](debounce_tradeoff.png)
+*Per-patient arrhythmia detection rate (y) against false-alarm events per hour (x), one curve per k-of-m debounce setting (1-of-1, 2-of-4, 3-of-5, 4-of-6, 5-of-8). From `debounce_sweep.py`; see JOURNAL.md Entry 6, where at matched 90.6% patient detection 2-of-4 cuts false alarms from 38.3/h (no debounce) to 20.6/h at 6.1 s latency.*
+
+![ROC and PR curves](roc_pr_curves.png)
+*ROC / precision-recall curves from `roc_threshold_sweep.py` (JOURNAL.md Entry 5). Per-beat alarming at the high-sensitivity point produced about 494 false alarms/hour, which motivated the debouncing above.*
 
 ### Detector design (final)
 
