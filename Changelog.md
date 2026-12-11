@@ -2,6 +2,9 @@
 
 Dates from git history (2 commits). Detailed iteration history is in `JOURNAL.md`.
 
+## Unreleased (branch `polish/readme-figures`)
+- README: Tests/license/Python badges; embedded `debounce_tradeoff.png` and `roc_pr_curves.png` with captions from JOURNAL.md.
+
 ## Unreleased (branch `docs/model-card-record-list`)
 - Docs: `MODEL_CARD.md` now lists the DS1 (22) and DS2 (22) record IDs from the `train.py` constants (44 records, paced 102/104/107/217 excluded), and the 7 skipped / 37 / 32 patient counts from JOURNAL.md. Beat class counts remain TODO.
 
